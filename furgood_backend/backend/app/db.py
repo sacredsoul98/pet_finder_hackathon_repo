@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from sqlalchemy import (JSON, DateTime, Float, ForeignKey, Integer, String, Text,
-                        create_engine)
+                        create_engine, text)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 
@@ -91,5 +91,21 @@ def make_session_factory(database_url: str):
     if database_url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
     engine = create_engine(database_url, **kwargs)
-    Base.metadata.create_all(engine)
+    create_tables(engine)
     return engine, sessionmaker(engine, expire_on_commit=False)
+
+
+# Arbitrary fixed key for the Postgres advisory lock that guards table creation.
+SCHEMA_LOCK_KEY = 7_245_910
+
+
+def create_tables(engine) -> None:
+    """Create missing tables. Several API workers start at once against a new database,
+    so on Postgres they take a lock first: one creates the tables, the others wait and
+    then find them already there (otherwise they race and one crashes on startup)."""
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            conn.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": SCHEMA_LOCK_KEY})
+            Base.metadata.create_all(conn)
+    else:
+        Base.metadata.create_all(engine)

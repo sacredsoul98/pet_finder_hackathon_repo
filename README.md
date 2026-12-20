@@ -80,12 +80,23 @@ On macOS, if LightGBM fails to load `libomp.dylib`, run `brew install libomp`.
 cd furgood_backend
 cp .env.example .env                   # then set POSTGRES_PASSWORD (DATA_DIR defaults to ../petfinder_dataset)
 docker compose --profile train build
-docker compose run --rm train          # writes artifacts/los/ from $DATA_DIR
+docker compose run --rm train          # optional (~3 min): writes artifacts/los/ from $DATA_DIR
 docker compose up -d --build           # rebuild so the new model is baked into the image
 curl localhost:8000/health
 ```
 
-The database has no published port; only the API container can reach it.
+Then load the demo pets from the host (same venv as above), pointing at the container's port:
+
+```bash
+cd backend && python -m app.seed --base-url http://localhost:8000
+```
+
+- The database has no published port; only the API container can reach it. Its data
+  lives in the `pgdata` volume (`docker compose down -v` deletes it).
+- The API listens on `127.0.0.1` only (`API_BIND` in `.env`), because the demo serves
+  dataset photos. If port 8000 is taken (for example by a local `uvicorn`), set `API_PORT`.
+- Training in the container scores the same as on a Mac (QWK 0.421 against 0.422) but the
+  model files differ slightly, so retraining shows as a change in git.
 
 ## API
 

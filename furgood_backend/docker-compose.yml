@@ -36,7 +36,9 @@ services:
       - ${DATA_DIR:-../petfinder_dataset}/petfinder-adoption-prediction/train_images:/data/images:ro
       - ${DATA_DIR:-../petfinder_dataset}/petfinder-adoption-prediction/train_metadata:/data/metadata:ro
     ports:
-      - "${API_PORT:-8000}:8000"
+      # Localhost only by default: the demo serves competition photos. Set API_BIND=0.0.0.0
+      # in .env only for a deployment without dataset photos.
+      - "${API_BIND:-127.0.0.1}:${API_PORT:-8000}:8000"
 
   # One-off training job:  docker compose run --rm train
   train:
@@ -46,6 +48,8 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     user: "${UID:-1000}:${GID:-1000}"
+    healthcheck:
+      disable: true   # the image's check calls the API, which a training job doesn't run
     volumes:
       # Competition data lives outside this folder (and outside the build context),
       # so it can never be copied into the image. Override with DATA_DIR in .env.
