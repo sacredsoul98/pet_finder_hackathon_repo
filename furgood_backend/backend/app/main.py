@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.config import get_settings
 from app.db import Pet, PetPhoto, PetScore, Shelter, make_session_factory
@@ -140,6 +140,19 @@ def create_shelter(body: ShelterIn, db: Session = Depends(get_db)):
     return ShelterOut(id=sh.id, name=sh.name, state=sh.state)
 
 
+@app.get("/api/v1/shelters", response_model=list[ShelterOut])
+def list_shelters(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0),
+                  db: Session = Depends(get_db)):
+    """All shelters, oldest first, with how many pets each has added."""
+    counts = (select(Pet.shelter_id, func.count().label("n"))
+              .group_by(Pet.shelter_id).subquery())
+    q = (select(Shelter, func.coalesce(counts.c.n, 0))
+         .outerjoin(counts, counts.c.shelter_id == Shelter.id)
+         .order_by(Shelter.id).limit(limit).offset(offset))
+    return [ShelterOut(id=sh.id, name=sh.name, state=sh.state, pet_count=n)
+            for sh, n in db.execute(q).all()]
+
+
 @app.post("/api/v1/pets", response_model=PetOut, status_code=201)
 def create_pet(body: PetCreate, db: Session = Depends(get_db),
                los: LOSModel = Depends(get_los)):
@@ -159,6 +172,27 @@ def create_pet(body: PetCreate, db: Session = Depends(get_db),
     db.commit()
     db.refresh(pet)
     return _to_out(pet)
+
+
+@app.get("/api/v1/pets", response_model=list[PetOut])
+def list_pets(shelter_id: int | None = None, species: Literal["dog", "cat"] | None = None,
+              status: str | None = Query(None, max_length=20),
+              limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0),
+              db: Session = Depends(get_db)):
+    """Pets with their latest score, newest first. Filter by shelter, species or status.
+    (The donor feed is the ranked view; this is the plain list for shelters and admins.)"""
+    if shelter_id is not None and db.get(Shelter, shelter_id) is None:
+        raise HTTPException(404, "Shelter not found")
+    q = select(Pet).options(selectinload(Pet.scores), selectinload(Pet.photos),
+                            selectinload(Pet.shelter))
+    if shelter_id is not None:
+        q = q.where(Pet.shelter_id == shelter_id)
+    if species:
+        q = q.where(Pet.type == (1 if species == "dog" else 2))
+    if status:
+        q = q.where(Pet.status == status)
+    q = q.order_by(Pet.id.desc()).limit(limit).offset(offset)
+    return [_to_out(p) for p in db.scalars(q).all()]
 
 
 @app.get("/api/v1/pets/{pet_id}", response_model=PetOut)

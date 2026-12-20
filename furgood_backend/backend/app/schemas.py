@@ -84,6 +84,7 @@ class ShelterOut(BaseModel):
     id: int
     name: str
     state: int
+    pet_count: int = Field(0, description="Pets this shelter has added, any status")
 
 
 class PetCreate(PetIn):

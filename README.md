@@ -95,7 +95,9 @@ The database has no published port; only the API container can reach it.
 | GET  | `/api/v1/los/model` | Model card: cross-validated metrics, baselines, segment errors |
 | POST | `/api/v1/los/score` | Score any pet without saving it (what judges test) |
 | POST | `/api/v1/shelters` | Create a shelter |
+| GET  | `/api/v1/shelters` | List shelters with their pet counts |
 | POST | `/api/v1/pets` | Create a pet, score it, store the score with the model version |
+| GET  | `/api/v1/pets?shelter_id=1&species=cat&status=listed` | List pets with their latest scores, newest first (all filters optional) |
 | GET  | `/api/v1/pets/{id}` | Pet with its latest score |
 | GET  | `/api/v1/feed?species=dog` | Donor feed: listed pets ranked by funding gap |
 | GET  | `/` | Donor wall web page |
@@ -104,7 +106,9 @@ The database has no published port; only the API container can reach it.
 `POST /api/v1/pets` takes an optional `photos` list of image file names (first is the
 cover); pet detail returns `photo_urls` and feed items a `photo_url`.
 
-Interactive docs: `http://localhost:8000/docs`.
+Interactive docs: `http://localhost:8000/docs`. The POST routes cannot be opened from the
+browser's address bar (that sends a GET and returns 405 Method Not Allowed): use "Try it
+out" in the docs, or `curl -X POST`. Lists take `limit` (up to 100) and `offset`.
 
 Each feed item leads with `expected_days` and `expected_days_text` (e.g. "about 55 days
 in care"): that is the headline figure for a donor card. `speed_label` is secondary

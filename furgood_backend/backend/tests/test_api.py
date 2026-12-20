@@ -135,3 +135,29 @@ def test_photo_names_are_restricted(client, pet_payload):
         assert r.status_code == 422
     for path in ("/media/pets/..%2F..%2Fapp%2Fmain.py", "/media/pets/main.py"):
         assert client.get(path).status_code == 404
+
+
+def test_list_shelters_and_pets(client, pet_payload):
+    sid = client.post("/api/v1/shelters", json={"name": "List Test", "state": 41326}).json()["id"]
+    empty = client.post("/api/v1/shelters", json={"name": "Empty Test"}).json()["id"]
+    dog = client.post("/api/v1/pets", json={**pet_payload, "shelter_id": sid}).json()
+    cat = client.post("/api/v1/pets", json={**pet_payload, "shelter_id": sid, "type": 2,
+                                            "name": "Kit"}).json()
+
+    shelters = {s["id"]: s for s in client.get("/api/v1/shelters?limit=100").json()}
+    assert shelters[sid]["pet_count"] == 2 and shelters[sid]["name"] == "List Test"
+    assert shelters[empty]["pet_count"] == 0
+
+    pets = client.get(f"/api/v1/pets?shelter_id={sid}").json()
+    assert [p["id"] for p in pets] == [cat["id"], dog["id"]]  # newest first
+    assert pets[0]["score"]["expected_days_text"] == cat["score"]["expected_days_text"]
+    assert pets[0]["shelter"] == "List Test"
+
+    cats = client.get(f"/api/v1/pets?shelter_id={sid}&species=cat").json()
+    assert [p["id"] for p in cats] == [cat["id"]]
+    assert client.get(f"/api/v1/pets?shelter_id={sid}&status=adopted").json() == []
+    assert len(client.get(f"/api/v1/pets?shelter_id={sid}&limit=1&offset=1").json()) == 1
+
+    assert client.get("/api/v1/pets?shelter_id=999999").status_code == 404
+    assert client.get("/api/v1/pets?species=bird").status_code == 422
+    assert client.get("/api/v1/pets?limit=0").status_code == 422
