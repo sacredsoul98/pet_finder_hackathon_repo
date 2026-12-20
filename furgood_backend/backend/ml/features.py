@@ -126,7 +126,12 @@ class TextScorer:
         return self
 
     def training_scores(self) -> np.ndarray:
+        if getattr(self, "_oof", None) is None:
+            raise ValueError("training scores were dropped before saving; refit to get them")
         return self._oof
+
+    def drop_training_scores(self) -> None:
+        self._oof = None
 
     def score(self, df: pd.DataFrame) -> np.ndarray:
         if getattr(self, "constant", None) is not None:
@@ -165,6 +170,12 @@ class FeatureBuilder:
         self.breed_age_median = ages.groupby(df["Breed1"]).median().to_dict()
         self.overall_age_median = float(ages.median())
         return self
+
+    def drop_training_scores(self) -> None:
+        """Forget the per-row out-of-fold scores of the training rows. Call before saving:
+        serving never needs them, and they are row-level data from the competition set."""
+        self.scorer.drop_training_scores()
+        self.label_scorer.drop_training_scores()
 
     def transform(self, df: pd.DataFrame, training_rows: bool = False) -> pd.DataFrame:
         """Feature matrix for `df`. Pass training_rows=True only for the exact rows given

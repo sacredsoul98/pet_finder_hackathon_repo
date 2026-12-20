@@ -1,10 +1,11 @@
 # Competition data: licensed for competition use only, never commit or publish
+petfinder_dataset/
 data/
-artifacts/**/oof_predictions.csv
+# Row-level predictions with PetIDs and true labels (competition data)
+**/oof_predictions.csv
 .env
 *.db
 __pycache__/
 .pytest_cache/
-pets
-petfinder_dataset/
-
+pets/
+.DS_Store

@@ -230,6 +230,7 @@ def main(argv=None):
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     final.save_model(str(args.out_dir / "model.txt"))
+    fb.drop_training_scores()  # row-level training data: never ship it with the model
     joblib.dump(fb, args.out_dir / "features.joblib")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     data_hash = file_sha256(csv_path)

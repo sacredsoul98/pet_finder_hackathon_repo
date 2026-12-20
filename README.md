@@ -1,15 +1,18 @@
-# FurGood: backend
+# FurGood
 
 Fundraising platform for PetFinder.my shelters (Kaggle "AI Fur Good" hackathon).
-This repo currently contains the backend and the first model: **length of stay**.
+This repo currently contains the backend, the donor page and the first model:
+**length of stay**. A trained model is included in `furgood_backend/artifacts/los/`.
+
+All commands below start from the repo root. The paths contain spaces, so keep the quotes.
 
 ```
-pet adoption comp/
-├── petfinder_dataset/        competition data (outside this repo, never published)
+pet adoption comp/            repo root
+├── petfinder_dataset/        competition data (git-ignored, never committed or published)
 │   ├── petfinder-adoption-prediction/
 │   └── petfinder-pawpularity-score/
-├── pets/                     Python virtual environment
-└── furgood_backend/          this repo
+├── pets/                     Python virtual environment (git-ignored)
+└── furgood_backend/
     ├── docker-compose.yml    Postgres (self-hosted) + API + one-off training job
     ├── .env.example          copy to .env
     ├── artifacts/los/        trained model (created by training)
@@ -27,13 +30,12 @@ pet adoption comp/
 
 ## 1. Get the data
 
-The data lives in `../petfinder_dataset/`, next to this repo, so it can never be
-committed here or copied into the Docker image. To download it again (accept the
-competition rules on Kaggle first):
+The data lives in `petfinder_dataset/`, which git ignores and which sits outside the
+Docker build context, so it is never committed or copied into the image. To download it
+(accept the competition rules on Kaggle first):
 
 ```bash
 pip install kaggle   # needs ~/.kaggle/kaggle.json
-cd ..   # the "pet adoption comp" folder
 kaggle competitions download -c petfinder-adoption-prediction -p petfinder_dataset/
 unzip petfinder_dataset/petfinder-adoption-prediction.zip -d petfinder_dataset/petfinder-adoption-prediction
 ```
@@ -43,11 +45,12 @@ The training script expects `petfinder-adoption-prediction/train/train.csv`
 
 ## 2. Run locally without Docker
 
-Uses the shared `pets` virtual environment. The paths contain spaces, so keep the quotes.
+Uses the `pets` virtual environment in the repo root (create it once with
+`python3 -m venv pets`). Training is optional: a trained model is already in the repo.
 
 ```bash
-cd backend
-source "../../pets/bin/activate"
+source pets/bin/activate
+cd furgood_backend/backend
 pip install -r requirements-dev.txt
 
 python -m ml.train_los --data-dir "../../petfinder_dataset/petfinder-adoption-prediction" --out-dir ../artifacts/los
@@ -61,10 +64,10 @@ shelters and pets (scored by the live model, with photos borrowed from matching 
 listings) with:
 
 ```bash
-python -m app.seed
+python -m app.seed      # from furgood_backend/backend
 ```
 
-Photos are served from `../petfinder_dataset/petfinder-adoption-prediction/train_images`
+Photos are served from `petfinder_dataset/petfinder-adoption-prediction/train_images`
 (change with `PET_IMAGES_DIR`). They are competition data: fine for a local demo, but
 never publish the page with them or copy them into the repo or image. In Docker the
 folder is mounted read-only into the API container.
@@ -74,6 +77,7 @@ On macOS, if LightGBM fails to load `libomp.dylib`, run `brew install libomp`.
 ## 3. Run everything in containers
 
 ```bash
+cd furgood_backend
 cp .env.example .env                   # then set POSTGRES_PASSWORD (DATA_DIR defaults to ../petfinder_dataset)
 docker compose --profile train build
 docker compose run --rm train          # writes artifacts/los/ from $DATA_DIR
@@ -158,5 +162,7 @@ call per photo, or to put PyTorch (about 1 GB) in the API image. The plan instea
 ## Data rules
 
 The competition data is licensed for competition use only and must not be redistributed.
-It lives outside this repo in `../petfinder_dataset/`, and `oof_predictions.csv`
-(row-level predictions) is excluded from git and from the Docker image. Do not scrape the live PetFinder.my site.
+It lives in `petfinder_dataset/`, which git ignores. Training also writes
+`oof_predictions.csv` (every training PetID with its true label and prediction): it is
+git-ignored and kept out of the Docker image. The saved feature builder keeps no
+per-row training values. Do not scrape the live PetFinder.my site.

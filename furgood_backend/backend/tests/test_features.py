@@ -33,3 +33,22 @@ def test_new_features_present_and_finite(fitted):
     for c in ("breed1_freq", "age_vs_breed_median", "pure_breed", "desc_urgent_words",
               "not_sure_count", "fee_per_month_age", "text_score"):
         assert c in X and np.isfinite(X[c]).all()
+
+
+def test_saved_builder_holds_no_per_row_training_data():
+    import pickle
+
+    df = synth.make(300, seed=5)
+    fb = FeatureBuilder(8).fit(df)
+    before = fb.transform(df.iloc[:20])
+    fb.drop_training_scores()
+    fb = pickle.loads(pickle.dumps(fb))
+    # Nothing in the saved object is one value per training row.
+    sizes = [v.shape[0] for sc in (fb.scorer, fb.label_scorer)
+             for v in vars(sc).values() if isinstance(v, np.ndarray)]
+    assert len(df) not in sizes
+    with pytest.raises(ValueError):
+        fb.transform(df, training_rows=True)
+    # Serving is unchanged.
+    assert np.allclose(fb.transform(df.iloc[:20]).to_numpy(float), before.to_numpy(float),
+                       equal_nan=True)
