@@ -1,0 +1,259 @@
+{
+  "model_version": "los-20261220104732-589f0edc",
+  "trained_at_utc": "20261220104732",
+  "train_file_sha256_16": "589f0edc5cac690b",
+  "n_rows": 14993,
+  "n_rescuers": 5595,
+  "class_distribution": [
+    410,
+    3090,
+    4037,
+    3259,
+    4197
+  ],
+  "feature_names": [
+    "Type",
+    "Age",
+    "Breed1",
+    "Breed2",
+    "Gender",
+    "Color1",
+    "Color2",
+    "Color3",
+    "MaturitySize",
+    "FurLength",
+    "Vaccinated",
+    "Dewormed",
+    "Sterilized",
+    "Health",
+    "Quantity",
+    "Fee",
+    "State",
+    "VideoAmt",
+    "PhotoAmt",
+    "age_years",
+    "is_baby",
+    "is_mixed",
+    "n_colors",
+    "has_real_name",
+    "name_len",
+    "desc_chars",
+    "desc_words",
+    "desc_non_ascii_ratio",
+    "desc_exclaims",
+    "is_free",
+    "fee_per_pet",
+    "care_score",
+    "photos_per_pet",
+    "rescuer_listing_count",
+    "log_rescuer_listing_count",
+    "breed1_freq",
+    "age_vs_breed_median",
+    "pure_breed",
+    "desc_has_cjk",
+    "desc_upper_ratio",
+    "desc_urgent_words",
+    "desc_health_words",
+    "desc_sentences",
+    "name_words",
+    "not_sure_count",
+    "fee_per_month_age",
+    "text_score",
+    "img_label_score",
+    "img_meta_photos",
+    "img_label_count",
+    "img_top_label_score",
+    "img_mean_label_score",
+    "img_animal_label_score",
+    "img_crop_confidence",
+    "img_crop_importance",
+    "img_crop_width",
+    "img_crop_height",
+    "img_brightness",
+    "img_colourfulness",
+    "img_top_colour_fraction",
+    "img_has_text",
+    "img_has_face",
+    "img_mean_animal_score_all",
+    "desc_svd_0",
+    "desc_svd_1",
+    "desc_svd_2",
+    "desc_svd_3",
+    "desc_svd_4",
+    "desc_svd_5",
+    "desc_svd_6",
+    "desc_svd_7",
+    "desc_svd_8",
+    "desc_svd_9",
+    "desc_svd_10",
+    "desc_svd_11",
+    "desc_svd_12",
+    "desc_svd_13",
+    "desc_svd_14",
+    "desc_svd_15"
+  ],
+  "categorical_features": [
+    "Type",
+    "Breed1",
+    "Breed2",
+    "Gender",
+    "Color1",
+    "Color2",
+    "Color3",
+    "State",
+    "Vaccinated",
+    "Dewormed",
+    "Sterilized",
+    "Health",
+    "MaturitySize",
+    "FurLength"
+  ],
+  "cutoffs": [
+    1.7466273080959933,
+    2.1430322717319066,
+    2.44414661840586,
+    2.778714521478074
+  ],
+  "num_boost_round": 580,
+  "fold_best_iterations": [
+    591,
+    769,
+    140,
+    590,
+    549
+  ],
+  "params": {
+    "objective": "multiclass",
+    "num_class": 5,
+    "learning_rate": 0.01,
+    "num_leaves": 15,
+    "min_data_in_leaf": 60,
+    "feature_fraction": 0.5,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "lambda_l2": 5.0,
+    "cat_smooth": 10,
+    "cat_l2": 10,
+    "min_data_per_group": 50,
+    "verbose": -1
+  },
+  "cv": {
+    "scheme": "StratifiedGroupKFold(n_splits=5) by RescuerID",
+    "lightgbm": {
+      "qwk_crossfit_cutoffs": 0.4221,
+      "qwk_default_cutoffs": 0.3025,
+      "accuracy": 0.376,
+      "log_loss": 1.3281
+    },
+    "baseline_logreg_tabular": {
+      "qwk_crossfit_cutoffs": 0.335,
+      "accuracy": 0.3461,
+      "log_loss": 1.3702
+    },
+    "baseline_majority_class": {
+      "class": 4,
+      "qwk": 0.0,
+      "accuracy": 0.2799
+    },
+    "confusion_matrix_lightgbm": [
+      [
+        35,
+        125,
+        121,
+        71,
+        58
+      ],
+      [
+        179,
+        1092,
+        988,
+        493,
+        338
+      ],
+      [
+        134,
+        1009,
+        1324,
+        857,
+        713
+      ],
+      [
+        60,
+        600,
+        1043,
+        836,
+        720
+      ],
+      [
+        23,
+        217,
+        591,
+        1015,
+        2351
+      ]
+    ],
+    "segments_lightgbm": {
+      "species": {
+        "cat": {
+          "n": 6861,
+          "qwk": 0.4101,
+          "mean_signed_error": -0.108
+        },
+        "dog": {
+          "n": 8132,
+          "qwk": 0.4152,
+          "mean_signed_error": 0.089
+        }
+      },
+      "age_band": {
+        "0-3m": {
+          "n": 7952,
+          "qwk": 0.3476,
+          "mean_signed_error": -0.248
+        },
+        "1-3y": {
+          "n": 1824,
+          "qwk": 0.4253,
+          "mean_signed_error": 0.257
+        },
+        "3y+": {
+          "n": 958,
+          "qwk": 0.419,
+          "mean_signed_error": 0.167
+        },
+        "4-12m": {
+          "n": 4259,
+          "qwk": 0.358,
+          "mean_signed_error": 0.313
+        }
+      },
+      "photos": {
+        "0": {
+          "n": 341,
+          "qwk": 0.2238,
+          "mean_signed_error": 0.566
+        },
+        "1-2": {
+          "n": 5593,
+          "qwk": 0.3959,
+          "mean_signed_error": 0.051
+        },
+        "3-5": {
+          "n": 6539,
+          "qwk": 0.4412,
+          "mean_signed_error": -0.071
+        },
+        "6+": {
+          "n": 2520,
+          "qwk": 0.3972,
+          "mean_signed_error": -0.012
+        }
+      }
+    }
+  },
+  "versions": {
+    "lightgbm": "4.7.0",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.5"
+  }
+}

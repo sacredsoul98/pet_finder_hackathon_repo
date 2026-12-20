@@ -1,0 +1,10 @@
+# Competition data: licensed for competition use only, never commit or publish
+data/
+artifacts/**/oof_predictions.csv
+.env
+*.db
+__pycache__/
+.pytest_cache/
+pets
+petfinder_dataset/
+

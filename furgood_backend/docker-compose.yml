@@ -1,0 +1,60 @@
+name: furgood
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-furgood}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-furgood}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # No ports published: the database is reachable only from the api container.
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: furgood-api:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-furgood}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-furgood}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      PET_IMAGES_DIR: /data/images
+      PET_METADATA_DIR: /data/metadata
+    volumes:
+      # Pet photos and their Vision results, read-only. Mounted, never baked into the image.
+      - ${DATA_DIR:-../petfinder_dataset}/petfinder-adoption-prediction/train_images:/data/images:ro
+      - ${DATA_DIR:-../petfinder_dataset}/petfinder-adoption-prediction/train_metadata:/data/metadata:ro
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+  # One-off training job:  docker compose run --rm train
+  train:
+    profiles: ["train"]
+    image: furgood-api:latest
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      # Competition data lives outside this folder (and outside the build context),
+      # so it can never be copied into the image. Override with DATA_DIR in .env.
+      - ${DATA_DIR:-../petfinder_dataset}:/data:ro
+      - ./artifacts:/app/artifacts
+    command: >
+      python -m ml.train_los
+      --data-dir /data/petfinder-adoption-prediction
+      --out-dir /app/artifacts/los
+
+volumes:
+  pgdata:

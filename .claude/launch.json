@@ -1,0 +1,13 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "furgood-api",
+      "runtimeExecutable": "/Volumes/My_stuff/Projects/pet adoption comp/pets/bin/python",
+      "runtimeArgs": ["-m", "uvicorn", "--app-dir", "furgood_backend/backend", "app.main:app",
+                      "--port", "8000", "--reload", "--reload-dir", "furgood_backend/backend"],
+      "port": 8000,
+      "url": "http://localhost:8000"
+    }
+  ]
+}

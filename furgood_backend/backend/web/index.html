@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FurGood · Bantu mereka pulang</title>
+  <meta name="description" content="Shelter animals ranked by how long they are likely to wait, and what their stay will cost.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Gloock&family=Martian+Mono:wght@300;500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="frieze" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <a class="wordmark" href="/">Fur<em>Good</em></a>
+    <p class="masthead-note">Shelters across Malaysia · <span lang="ms">Bantu mereka pulang</span></p>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="hero-kicker reveal" style="--i:0">The donor wall</p>
+      <h1 id="hero-title" class="reveal" style="--i:1">Some wait a week.<br><span class="hero-accent">Some wait&nbsp;months.</span></h1>
+      <p class="hero-lede reveal" style="--i:2" id="hero-lede">Counting who is still waiting…</p>
+    </section>
+
+    <nav class="filters reveal" style="--i:3" aria-label="Filter by species">
+      <button type="button" class="filter" data-species="" aria-pressed="true">Everyone</button>
+      <button type="button" class="filter" data-species="dog" aria-pressed="false">Dogs</button>
+      <button type="button" class="filter" data-species="cat" aria-pressed="false">Cats</button>
+      <span class="filters-note">Longest, costliest stays first</span>
+    </nav>
+
+    <section class="wall" id="wall" aria-live="polite" aria-busy="true"></section>
+  </main>
+
+  <footer class="colophon">
+    <p>Days in care are estimated by a model trained on PetFinder.my adoption records
+      (<span id="model-version">model loading</span>). Daily care costs are
+      <strong>placeholder assumptions</strong> until a shelter supplies real figures.</p>
+    <p>Photos come from the PetFinder.my competition dataset and are shown for a local demo only.
+      Names and stories are made up. <a href="/docs">API docs</a></p>
+  </footer>
+
+  <dialog id="story" class="story" aria-labelledby="story-name">
+    <form method="dialog"><button class="story-close" aria-label="Close">×</button></form>
+    <div class="story-body" id="story-body"></div>
+  </dialog>
+
+  <template id="card-tpl">
+    <article class="card reveal">
+      <div class="plate" aria-hidden="true"><span class="plate-no">No.</span><span class="plate-n"></span></div>
+      <figure class="arch"></figure>
+      <div class="card-text">
+        <p class="days"><span class="days-n"></span><span class="days-unit">days<br>in care</span></p>
+        <h2 class="name"></h2>
+        <p class="meta"></p>
+        <p class="gap"></p>
+        <button type="button" class="open"></button>
+      </div>
+    </article>
+  </template>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

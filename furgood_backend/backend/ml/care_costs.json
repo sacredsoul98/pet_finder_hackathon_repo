@@ -1,0 +1,18 @@
+{
+  "_status": "PLACEHOLDER - replace every number below with costs sourced from a shelter (e.g. SPCA Selangor) before submission, and cite the source in the writeup.",
+  "currency": "MYR",
+  "bucket_days": {
+    "_meaning": "Representative days in care for each AdoptionSpeed class",
+    "0": 0.5,
+    "1": 4,
+    "2": 19,
+    "3": 60,
+    "4": 150
+  },
+  "bucket_4_note": "Class 4 means 'not adopted within 100 days' (censored). 150 is an assumption; test sensitivity in the notebook.",
+  "daily_cost": {
+    "dog": {"0": 10, "1": 8, "2": 10, "3": 14, "4": 18},
+    "cat": {"0": 6, "1": 6, "2": 6, "3": 7, "4": 8}
+  },
+  "daily_cost_note": "Keyed by MaturitySize: 0=not specified, 1=small, 2=medium, 3=large, 4=extra large."
+}
